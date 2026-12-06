@@ -88,4 +88,34 @@
   });
 
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* Technology logos: fall back to an icon if a logo fails to load */
+  document.querySelectorAll('.tech-logo img').forEach((img) => img.addEventListener('error', () => {
+    const i = document.createElement('i'); i.className = 'bi ' + img.dataset.fb; img.replaceWith(i);
+  }));
+
+  /* Featured projects: category filter */
+  const fbtns = document.querySelectorAll('.fp-filter'), fitems = document.querySelectorAll('.fp-item');
+  fbtns.forEach((b) => b.addEventListener('click', () => {
+    fbtns.forEach((x) => x.classList.toggle('active', x === b));
+    fitems.forEach((it) => {
+      const show = b.dataset.filter === 'all' || it.dataset.cat === b.dataset.filter;
+      it.hidden = !show; it.classList.remove('pop');
+      if (show) { void it.offsetWidth; it.classList.add('pop'); }
+    });
+  }));
+
+  /* Featured projects: details modal filled from the clicked card */
+  const pm = document.getElementById('projectModal');
+  if (pm) pm.addEventListener('show.bs.modal', (e) => {
+    const card = e.relatedTarget.closest('.fp-card'), live = card.dataset.status === 'Live';
+    document.getElementById('pmTitle').textContent = card.querySelector('h3').textContent;
+    document.getElementById('pmDesc').textContent = card.querySelector('p').textContent;
+    document.getElementById('pmStatus').textContent = live ? 'Live project' : 'Concept / Demo project';
+    document.getElementById('pmStackLabel').textContent = live ? 'Built with' : 'Planned technology stack';
+    document.getElementById('pmStack').innerHTML = card.querySelector('.chips').innerHTML;
+    document.getElementById('pmNote').textContent = live
+      ? 'This is the website you are viewing. The source code and live site are linked on the card.'
+      : 'This is a concept or demo project. There is no public source code or live demo yet, and it is not a client project.';
+  });
 })();
